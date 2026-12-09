@@ -1,9 +1,30 @@
+import cors from 'cors';
 import express, { NextFunction, Request, Response } from 'express';
 import mongoose from 'mongoose';
 import userRouter from './routes/userRoutes';
 
 const app = express();
 
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      const configuredOrigins = process.env.CORS_ORIGIN
+        ?.split(',')
+        .map((item) => item.trim())
+        .filter(Boolean);
+
+      if (!origin || !configuredOrigins || configuredOrigins.length === 0) {
+        callback(null, true);
+        return;
+      }
+
+      callback(null, configuredOrigins.includes(origin));
+    },
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    credentials: true,
+  })
+);
 app.use(express.json());
 
 app.get('/health', (_req: Request, res: Response) => {
